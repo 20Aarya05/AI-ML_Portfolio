@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Notebook Viewer - AI Portfolio</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .notebook-viewer {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: var(--bg-light);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .notebook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .notebook-title {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .notebook-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .notebook-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            min-height: 400px;
+        }
+        
+        .notebook-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            color: #666;
+            min-height: 400px;
+        }
+        
+        .notebook-loading i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            animation: spin 2s linear infinite;
+        }
+        
+        .notebook-error {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            color: #ef4444;
+            min-height: 400px;
+        }
+        
+        .notebook-error i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .viewer-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .viewer-option {
+            background: var(--bg-dark);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .viewer-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .viewer-option i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .viewer-option h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .viewer-option p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .viewer-option .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .viewer-option .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .notebook-preview {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            color: #333;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-brain"></i>
+                <span>AI Portfolio</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">← Back to Portfolio</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="notebook-viewer">
+        <div class="notebook-header">
+            <h1 class="notebook-title" id="notebookTitle">Loading Notebook...</h1>
+            <div class="notebook-actions">
+                <button class="action-btn" onclick="loadNotebook()">
+                    <i class="fas fa-sync-alt"></i> Reload
+                </button>
+                <a href="index.html" class="action-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Portfolio
+                </a>
+            </div>
+        </div>
+        
+        <div class="notebook-content" id="notebookContent">
+            <div class="notebook-loading">
+                <i class="fas fa-spinner"></i>
+                <h3>Loading Notebook</h3>
+                <p>Attempting to load your Jupyter notebook...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const project = urlParams.get('project');
+        const file = urlParams.get('file');
+        
+        let notebookData = null;
+        
+        function updateTitle() {
+            if (project && file) {
+                document.getElementById('notebookTitle').textContent = `${file} - ${project}`;
+                document.title = `${file} - Local Notebook Viewer`;
+            }
+        }
+        
+        async function loadNotebook() {
+            if (!project || !file) {
+                showError('Invalid notebook parameters');
+                return;
+            }
+            
+            const content = document.getElementById('notebookContent');
+            content.innerHTML = `
+                <div class="notebook-loading">
+                    <i class="fas fa-spinner"></i>
+                    <h3>Loading Notebook</h3>
+                    <p>Reading ${file} from ${project}...</p>
+                </div>
+            `;
+            
+            try {
+                // Try to load the notebook file
+                const response = await fetch(`../${project}/${file}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const notebookText = await response.text();
+                
+                try {
+                    notebookData = JSON.parse(notebookText);
+                    renderNotebook(notebookData);
+                } catch (parseError) {
+                    // If it's not valid JSON, show as text
+                    showTextPreview(notebookText);
+                }
+                
+            } catch (error) {
+                console.error('Error loading notebook:', error);
+                showAlternativeOptions(error.message);
+            }
+        }
+        
+        function renderNotebook(notebook) {
+            const content = document.getElementById('notebookContent');
+            
+            if (!notebook.cells || !Array.isArray(notebook.cells)) {
+                showError('Invalid notebook format');
+                return;
+            }
+            
+            let html = '<div class="notebook-cells">';
+            
+            notebook.cells.forEach((cell, index) => {
+                html += renderCell(cell, index);
+            });
+            
+            html += '</div>';
+            
+            // Add alternative viewing options
+            html += generateAlternativeOptions();
+            
+            content.innerHTML = html;
+        }
+        
+        function renderCell(cell, index) {
+            const cellType = cell.cell_type || 'code';
+            const source = Array.isArray(cell.source) ? cell.source.join('') : (cell.source || '');
+            
+            let cellHtml = `<div class="notebook-cell ${cellType}-cell" data-index="${index}">`;
+            
+            if (cellType === 'markdown') {
+                cellHtml += `
+                    <div class="cell-header">
+                        <span class="cell-type">Markdown</span>
+                    </div>
+                    <div class="cell-content markdown-content">
+                        ${renderMarkdown(source)}
+                    </div>
+                `;
+            } else if (cellType === 'code') {
+                cellHtml += `
+                    <div class="cell-header">
+                        <span class="cell-type">Code [${index + 1}]</span>
+                    </div>
+                    <div class="cell-content">
+                        <pre class="code-input"><code>${escapeHtml(source)}</code></pre>
+                `;
+                
+                // Add outputs if they exist
+                if (cell.outputs && cell.outputs.length > 0) {
+                    cellHtml += '<div class="cell-outputs">';
+                    cell.outputs.forEach(output => {
+                        cellHtml += renderOutput(output);
+                    });
+                    cellHtml += '</div>';
+                }
+                
+                cellHtml += '</div>';
+            }
+            
+            cellHtml += '</div>';
+            return cellHtml;
+        }
+        
+        function renderMarkdown(text) {
+            // Simple markdown rendering
+            return text
+                .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+                .replace(/\*(.*)\*/gim, '<em>$1</em>')
+                .replace(/`([^`]+)`/gim, '<code>$1</code>')
+                .replace(/\n/gim, '<br>');
+        }
+        
+        function renderOutput(output) {
+            if (output.output_type === 'stream') {
+                const text = Array.isArray(output.text) ? output.text.join('') : output.text;
+                return `<div class="output-stream"><pre>${escapeHtml(text)}</pre></div>`;
+            } else if (output.output_type === 'execute_result' || output.output_type === 'display_data') {
+                if (output.data) {
+                    if (output.data['text/plain']) {
+                        const text = Array.isArray(output.data['text/plain']) ? 
+                                   output.data['text/plain'].join('') : output.data['text/plain'];
+                        return `<div class="output-result"><pre>${escapeHtml(text)}</pre></div>`;
+                    }
+                }
+            } else if (output.output_type === 'error') {
+                const traceback = Array.isArray(output.traceback) ? 
+                                output.traceback.join('\n') : (output.traceback || '');
+                return `<div class="output-error"><pre>${escapeHtml(traceback)}</pre></div>`;
+            }
+            
+            return '<div class="output-unknown">Output not displayable</div>';
+        }
+        
+        function showTextPreview(text) {
+            const content = document.getElementById('notebookContent');
+            content.innerHTML = `
+                <div class="notebook-error">
+                    <i class="fas fa-file-alt"></i>
+                    <h3>Text File Preview</h3>
+                    <p>This appears to be a text file rather than a Jupyter notebook.</p>
+                </div>
+                <div class="notebook-preview">${escapeHtml(text.substring(0, 2000))}${text.length > 2000 ? '\n\n... (truncated)' : ''}</div>
+                ${generateAlternativeOptions()}
+            `;
+        }
+        
+        function showError(message) {
+            const content = document.getElementById('notebookContent');
+            content.innerHTML = `
+                <div class="notebook-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Could Not Load Notebook</h3>
+                    <p>${message}</p>
+                </div>
+                ${generateAlternativeOptions()}
+            `;
+        }
+        
+        function showAlternativeOptions(errorMessage) {
+            const content = document.getElementById('notebookContent');
+            content.innerHTML = `
+                <div class="notebook-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Could Not Load Notebook Locally</h3>
+                    <p>Error: ${errorMessage}</p>
+                    <p>The notebook file might not be accessible from the web server or may not exist.</p>
+                </div>
+                ${generateAlternativeOptions()}
+            `;
+        }
+        
+        function generateAlternativeOptions() {
+            const githubBase = 'https://github.com/yourusername/repository';
+            const githubUrl = `${githubBase}/blob/main/${project}/${file}`;
+            const nbviewerUrl = `https://nbviewer.jupyter.org/github/yourusername/repository/blob/main/${project}/${file}`;
+            const colabUrl = `https://colab.research.google.com/github/yourusername/repository/blob/main/${project}/${file}`;
+            
+            return `
+                <div class="viewer-options">
+                    <div class="viewer-option">
+                        <i class="fab fa-github"></i>
+                        <h3>GitHub Viewer</h3>
+                        <p>View the notebook directly on GitHub with syntax highlighting</p>
+                        <a href="${githubUrl}" target="_blank" class="btn">Open on GitHub</a>
+                    </div>
+                    
+                    <div class="viewer-option">
+                        <i class="fas fa-eye"></i>
+                        <h3>NBViewer</h3>
+                        <p>Render the notebook with Jupyter's official NBViewer</p>
+                        <a href="${nbviewerUrl}" target="_blank" class="btn">Open in NBViewer</a>
+                    </div>
+                    
+                    <div class="viewer-option">
+                        <i class="fab fa-google"></i>
+                        <h3>Google Colab</h3>
+                        <p>Open and run the notebook interactively in Google Colab</p>
+                        <a href="${colabUrl}" target="_blank" class="btn">Open in Colab</a>
+                    </div>
+                    
+                    <div class="viewer-option">
+                        <i class="fas fa-folder-open"></i>
+                        <h3>Local Access</h3>
+                        <p>Open the notebook file directly from your file system</p>
+                        <button class="btn" onclick="showLocalPath()">Show Path</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showLocalPath() {
+            const fullPath = `${window.location.origin}/../${project}/${file}`;
+            const localPath = `${project}/${file}`;
+            
+            alert(`Local file path:\n${localPath}\n\nFull URL:\n${fullPath}\n\nTo view locally:\n1. Open Jupyter Lab/Notebook\n2. Navigate to your project directory\n3. Open ${file}`);
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize
+        updateTitle();
+        loadNotebook();
+    </script>
+    
+    <style>
+        .notebook-cells {
+            margin-bottom: 2rem;
+        }
+        
+        .notebook-cell {
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        .cell-header {
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .cell-content {
+            padding: 1rem;
+        }
+        
+        .code-input {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 0;
+            overflow-x: auto;
+        }
+        
+        .code-input code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        
+        .cell-outputs {
+            margin-top: 1rem;
+        }
+        
+        .output-stream,
+        .output-result {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .output-error {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #c53030;
+        }
+        
+        .output-unknown {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        .markdown-content h1,
+        .markdown-content h2,
+        .markdown-content h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .markdown-content code {
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+    </style>
+</body>
+</html>

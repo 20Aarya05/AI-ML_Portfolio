@@ -1,0 +1,143 @@
+{
+  "portfolio_settings": {
+    "title": "AI Portfolio - Dynamic Project Showcase",
+    "subtitle": "Exploring the frontiers of artificial intelligence through innovative projects",
+    "author_name": "Your Name",
+    "github_username": "yourusername",
+    "github_base_url": "https://github.com/yourusername",
+    "linkedin_url": "https://linkedin.com/in/your-profile",
+    "email": "your.email@example.com",
+    "portfolio_repo": "ai-portfolio"
+  },
+  
+  "scan_settings": {
+    "auto_refresh_interval": 30,
+    "max_files_per_project": 5,
+    "supported_extensions": [".py", ".ipynb", ".md", ".txt"],
+    "exclude_folders": [".git", "__pycache__", "node_modules", ".venv", "venv"]
+  },
+  
+  "project_types": {
+    "Kaggle_Competitions": {
+      "type": "kaggle",
+      "icon": "fas fa-trophy",
+      "color": "#20BEFF"
+    },
+    "Personal_Projects": {
+      "type": "personal", 
+      "icon": "fas fa-code",
+      "color": "#6366F1"
+    },
+    "SheriyansAI": {
+      "type": "learning",
+      "icon": "fas fa-graduation-cap", 
+      "color": "#8B5CF6"
+    },
+    "CharacterImageIdentification": {
+      "type": "personal",
+      "icon": "fas fa-font",
+      "color": "#06B6D4"
+    }
+  },
+  
+  "technology_patterns": {
+    "Python": {
+      "patterns": [".py", "python", "#!/usr/bin/env python"],
+      "color": "#3776AB",
+      "icon": "fab fa-python"
+    },
+    "Jupyter": {
+      "patterns": [".ipynb", "jupyter", "notebook"],
+      "color": "#F37626", 
+      "icon": "fas fa-book"
+    },
+    "TensorFlow": {
+      "patterns": ["tensorflow", "tf.", "keras", "import tensorflow"],
+      "color": "#FF6F00",
+      "icon": "fas fa-brain"
+    },
+    "PyTorch": {
+      "patterns": ["torch", "pytorch", "import torch"],
+      "color": "#EE4C2C",
+      "icon": "fas fa-fire"
+    },
+    "Scikit-learn": {
+      "patterns": ["sklearn", "scikit", "from sklearn"],
+      "color": "#F7931E",
+      "icon": "fas fa-cogs"
+    },
+    "OpenCV": {
+      "patterns": ["cv2", "opencv", "import cv2"],
+      "color": "#5C3EE8",
+      "icon": "fas fa-eye"
+    },
+    "Pandas": {
+      "patterns": ["pandas", "pd.", "import pandas"],
+      "color": "#150458",
+      "icon": "fas fa-table"
+    },
+    "NumPy": {
+      "patterns": ["numpy", "np.", "import numpy"],
+      "color": "#013243",
+      "icon": "fas fa-calculator"
+    },
+    "Matplotlib": {
+      "patterns": ["matplotlib", "plt.", "import matplotlib"],
+      "color": "#11557C",
+      "icon": "fas fa-chart-line"
+    },
+    "Seaborn": {
+      "patterns": ["seaborn", "sns.", "import seaborn"],
+      "color": "#4C72B0",
+      "icon": "fas fa-chart-bar"
+    }
+  },
+  
+  "category_mappings": {
+    "Computer Vision": {
+      "keywords": ["cnn", "computer vision", "image", "opencv", "detection", "recognition"],
+      "icon": "fas fa-eye",
+      "color": "#06B6D4"
+    },
+    "NLP": {
+      "keywords": ["nlp", "text", "language", "bert", "transformer", "tokenizer"],
+      "icon": "fas fa-comments",
+      "color": "#8B5CF6"
+    },
+    "Deep Learning": {
+      "keywords": ["neural", "deep learning", "tensorflow", "pytorch", "keras"],
+      "icon": "fas fa-network-wired", 
+      "color": "#6366F1"
+    },
+    "Machine Learning": {
+      "keywords": ["regression", "classification", "xgboost", "random forest", "svm"],
+      "icon": "fas fa-robot",
+      "color": "#10B981"
+    },
+    "Data Science": {
+      "keywords": ["analysis", "visualization", "pandas", "statistics", "eda"],
+      "icon": "fas fa-chart-pie",
+      "color": "#F59E0B"
+    }
+  },
+  
+  "ui_settings": {
+    "theme": {
+      "primary_color": "#6366f1",
+      "secondary_color": "#8b5cf6", 
+      "accent_color": "#06b6d4",
+      "background_dark": "#0f172a",
+      "background_light": "#1e293b"
+    },
+    "animations": {
+      "enable_particles": true,
+      "enable_hover_effects": true,
+      "transition_duration": "0.3s"
+    },
+    "layout": {
+      "projects_per_row": 3,
+      "show_project_stats": true,
+      "show_technology_tags": true
+    }
+  }
+}

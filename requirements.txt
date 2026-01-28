@@ -1,0 +1,19 @@
+# Core Portfolio Dependencies
+# No external dependencies required for basic portfolio functionality
+# The portfolio runs with Python standard library only
+
+# Optional dependencies for enhanced features:
+# streamlit>=1.28.0          # For Streamlit demo integration
+# pandas>=1.5.0              # For data processing in demos
+# numpy>=1.21.0              # For numerical computations
+# plotly>=5.0.0              # For interactive visualizations
+# pillow>=8.0.0              # For image processing demos
+# opencv-python>=4.5.0       # For computer vision demos
+# scikit-learn>=1.0.0        # For machine learning demos
+# matplotlib>=3.5.0          # For plotting and visualization
+# seaborn>=0.11.0            # For statistical visualizations
+
+# Development dependencies:
+# black                      # Code formatting
+# flake8                     # Code linting
+# pytest                     # Testing framework

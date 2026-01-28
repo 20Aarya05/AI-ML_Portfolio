@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notebook Viewer - AI Portfolio</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .notebook-viewer {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: var(--bg-light);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .notebook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .notebook-title {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .notebook-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .notebook-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .notebook-placeholder {
+            color: #666;
+        }
+        
+        .notebook-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .viewer-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .viewer-option {
+            background: var(--bg-dark);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .viewer-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .viewer-option i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .viewer-option h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .viewer-option p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .viewer-option a {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .viewer-option a:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-brain"></i>
+                <span>AI Portfolio</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">← Back to Portfolio</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="notebook-viewer">
+        <div class="notebook-header">
+            <h1 class="notebook-title" id="notebookTitle">Notebook Viewer</h1>
+            <div class="notebook-actions">
+                <a href="#" class="action-btn" id="githubLink" target="_blank">
+                    <i class="fab fa-github"></i> View on GitHub
+                </a>
+                <a href="index.html" class="action-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Portfolio
+                </a>
+            </div>
+        </div>
+        
+        <div class="notebook-content">
+            <div class="notebook-placeholder">
+                <i class="fas fa-book-open"></i>
+                <h2>Interactive Notebook Viewer</h2>
+                <p>Choose how you'd like to view this Jupyter notebook:</p>
+                
+                <div class="viewer-options">
+                    <div class="viewer-option">
+                        <i class="fab fa-github"></i>
+                        <h3>GitHub Viewer</h3>
+                        <p>View the notebook directly on GitHub with syntax highlighting</p>
+                        <a href="#" id="githubViewerLink" target="_blank">Open on GitHub</a>
+                    </div>
+                    
+                    <div class="viewer-option">
+                        <i class="fas fa-eye"></i>
+                        <h3>NBViewer</h3>
+                        <p>Render the notebook with Jupyter's official NBViewer</p>
+                        <a href="#" id="nbviewerLink" target="_blank">Open in NBViewer</a>
+                    </div>
+                    
+                    <div class="viewer-option">
+                        <i class="fas fa-cloud"></i>
+                        <h3>Google Colab</h3>
+                        <p>Open and run the notebook interactively in Google Colab</p>
+                        <a href="#" id="colabLink" target="_blank">Open in Colab</a>
+                    </div>
+                    
+                    <div class="viewer-option">
+                        <i class="fas fa-download"></i>
+                        <h3>Download</h3>
+                        <p>Download the notebook file to run locally</p>
+                        <a href="#" id="downloadLink" download>Download .ipynb</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const project = urlParams.get('project');
+        const file = urlParams.get('file');
+        
+        if (project && file) {
+            // Update title
+            document.getElementById('notebookTitle').textContent = `${file} - ${project}`;
+            
+            // Generate links
+            const githubBase = 'https://github.com/yourusername/repository';
+            const githubUrl = `${githubBase}/blob/main/${project}/${file}`;
+            const nbviewerUrl = `https://nbviewer.jupyter.org/github/yourusername/repository/blob/main/${project}/${file}`;
+            const colabUrl = `https://colab.research.google.com/github/yourusername/repository/blob/main/${project}/${file}`;
+            const downloadUrl = `${githubBase}/raw/main/${project}/${file}`;
+            
+            // Update links
+            document.getElementById('githubLink').href = githubUrl;
+            document.getElementById('githubViewerLink').href = githubUrl;
+            document.getElementById('nbviewerLink').href = nbviewerUrl;
+            document.getElementById('colabLink').href = colabUrl;
+            document.getElementById('downloadLink').href = downloadUrl;
+        }
+        
+        // Add click tracking
+        document.querySelectorAll('.viewer-option a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const option = e.target.closest('.viewer-option').querySelector('h3').textContent;
+                console.log(`Opened notebook in: ${option}`);
+            });
+        });
+    </script>
+</body>
+</html>
